@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Gestión de Cursos</title>
+</head>
+<body>
+
+<h2>Registrar Curso</h2>
+
+<form id="formCurso">
+    <label>Código:</label>
+    <input type="text" id="codigo" required><br>
+
+    <label>Nombre:</label>
+    <input type="text" id="nombre" required><br>
+
+    <label>Créditos:</label>
+    <input type="number" id="creditos" required><br>
+
+    <label>Horas Semanales:</label>
+    <input type="number" id="horas" required><br>
+
+    <label>Nivel Académico:</label>
+    <select id="nivelSelect"></select><br>
+
+    <button type="submit">Guardar</button>
+</form>
+
+<hr/>
+
+<h2>Listado de Cursos</h2>
+<table border="1">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Código</th>
+            <th>Curso</th>
+            <th>Nivel</th>
+        </tr>
+    </thead>
+    <tbody id="tablaCursos"></tbody>
+</table>
+
+<script>
+    async function cargarNiveles() {
+        const res = await fetch('/api/NivelesAcademicos');
+        const data = await res.json();
+
+        const select = document.getElementById('nivelSelect');
+        select.innerHTML = data.map(x =>
+            `<option value="${x.nivelAcademicoId}">${x.descripcion}</option>`
+        ).join('');
+    }
+
+    async function cargarCursos() {
+        const res = await fetch('/api/Cursos');
+        const data = await res.json();
+
+        const tbody = document.getElementById('tablaCursos');
+        tbody.innerHTML = data.map(c =>
+            `<tr>
+                <td>${c.cursoId}</td>
+                <td>${c.codigoCurso}</td>
+                <td>${c.nombreCurso}</td>
+                <td>${c.nivelAcademico.descripcion}</td>
+            </tr>`
+        ).join('');
+    }
+
+    document.getElementById('formCurso').addEventListener('submit', async e => {
+        e.preventDefault();
+
+        const curso = {
+            codigoCurso: document.getElementById('codigo').value,
+            nombreCurso: document.getElementById('nombre').value,
+            creditos: parseInt(document.getElementById('creditos').value),
+            horasSemanales: parseInt(document.getElementById('horas').value),
+            nivelAcademicoId: parseInt(document.getElementById('nivelSelect').value)
+        };
+
+        const res = await fetch('/api/Cursos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(curso)
+        });
+
+        if (res.ok) {
+            alert("Curso registrado");
+            cargarCursos();
+        }
+    });
+
+    cargarNiveles();
+    cargarCursos();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Listado de Cursos por Nivel Académico</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        input { margin-right: 10px; }
+    </style>
+</head>
+<body>
+
+<h2>Formulario para listar cursos por Nivel Académico</h2>
+
+<label>Nivel Académico ID: </label><input id="nivelId" type="number" value="1">
+<label>Página: </label><input id="pagina" type="number" value="1">
+<label>Tamaño de página: </label><input id="pageSize" type="number" value="5">
+<button onclick="buscarCursos()">Buscar</button>
+
+<h3>Resultados</h3>
+
+<table id="tablaCursos">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Créditos</th>
+            <th>Horas Semanales</th>
+            <th>Nivel Académico</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+async function buscarCursos() {
+    const nivelId = document.getElementById("nivelId").value;
+    const pagina = document.getElementById("pagina").value;
+    const pageSize = document.getElementById("pageSize").value;
+
+    const url = `/api/Cursos/Nivel/${nivelId}?page=${pagina}&pageSize=${pageSize}`;
+
+    const respuesta = await fetch(url);
+    const data = await respuesta.json();
+
+    const tbody = document.querySelector("#tablaCursos tbody");
+    tbody.innerHTML = ""; // limpiar tabla
+
+    data.data.forEach(curso => {
+        const fila = `
+            <tr>
+                <td>${curso.cursoId}</td>
+                <td>${curso.codigoCurso}</td>
+                <td>${curso.nombreCurso}</td>
+                <td>${curso.creditos}</td>
+                <td>${curso.horasSemanales}</td>
+                <td>${curso.nivelAcademico.descripcion}</td>
+            </tr>
+        `;
+        tbody.innerHTML += fila;
+    });
+}
+</script>
+
+</body>
+</html>
